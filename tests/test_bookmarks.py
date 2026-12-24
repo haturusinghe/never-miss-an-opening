@@ -24,7 +24,7 @@ class BookmarkTests(TestCase):
         self.assertEqual(Bookmark.objects.count(), 1)
 
         self.client.force_login(self.other)
-        self.assertContains(self.client.get("/dashboard/"), 'value="save"')
+        self.assertContains(self.client.get("/discover/"), 'value="save"')
         self.client.post(self.url, {"action": "save"})
         self.assertEqual(Bookmark.objects.count(), 2)
         for _ in range(2):
