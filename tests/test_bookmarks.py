@@ -43,3 +43,24 @@ class BookmarkTests(TestCase):
         client.force_login(self.student)
         self.assertEqual(client.post(self.url, {"action": "save"}).status_code, 403)
         self.assertFalse(Bookmark.objects.exists())
+
+    def test_saved_list_is_private_and_requires_login(self):
+        self.assertRedirects(self.client.get("/saved/"), "/login/?next=/saved/")
+        self.client.force_login(self.student)
+        self.client.post(self.url, {"action": "save"})
+        self.client.force_login(self.other)
+        response = self.client.get("/saved/")
+        self.assertNotContains(response, self.listing.title)
+        self.assertContains(response, "Browse opportunities")
+
+    def test_unsaving_returns_to_saved_page(self):
+        self.client.force_login(self.student)
+        self.client.post(self.url, {"action": "save"})
+        page = self.client.get("/saved/")
+        self.assertContains(page, self.listing.title)
+        self.assertContains(page, 'name="origin" value="saved"')
+        self.assertContains(page, 'value="unsave"')
+        response = self.client.post(self.url, {"action": "unsave", "origin": "saved"}, follow=True)
+        self.assertRedirects(response, "/saved/")
+        self.assertNotContains(response, self.listing.title)
+        self.assertContains(response, "Browse opportunities")
