@@ -8,13 +8,13 @@
       <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Log out</button>
     </form>
   </div>
-  <nav aria-label="Opportunities" class="mt-5 flex gap-4 sm:gap-6 border-b border-slate-200 text-sm font-semibold text-slate-600">
+  <nav aria-label="Opportunities" class="mt-5 flex flex-wrap gap-x-4 sm:gap-x-6 border-b border-slate-200 text-sm font-semibold text-slate-600">
     <a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == "dashboard" %}aria-current="page"{% endif %}
+       class="border-b-2 border-transparent py-3 hover:text-teal-700 aria-[current=page]:border-teal-700 aria-[current=page]:text-teal-800">Dashboard</a>
+    <a href="{% url 'discover' %}" {% if request.resolver_match.url_name == "discover" %}aria-current="page"{% endif %}
        class="border-b-2 border-transparent py-3 hover:text-teal-700 aria-[current=page]:border-teal-700 aria-[current=page]:text-teal-800">Discover</a>
     <a href="{% url 'following' %}" {% if request.resolver_match.url_name == "following" %}aria-current="page"{% endif %}
        class="border-b-2 border-transparent py-3 hover:text-teal-700 aria-[current=page]:border-teal-700 aria-[current=page]:text-teal-800">Following</a>
-    <a href="{% url 'saved' %}" {% if request.resolver_match.url_name == "saved" %}aria-current="page"{% endif %}
-       class="border-b-2 border-transparent py-3 hover:text-teal-700 aria-[current=page]:border-teal-700 aria-[current=page]:text-teal-800">Saved</a>
   </nav>
   {% block panel %}{% endblock %}
 {% endblock %}

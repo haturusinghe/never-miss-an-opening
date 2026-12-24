@@ -1,0 +1,55 @@
+{% extends "workspace.html" %}
+{% block title %}{{ saved_only|yesno:"Saved,Discover" }}{% endblock %}
+{% block panel %}
+  <h1 class="mt-6 text-3xl font-semibold tracking-tight">{{ saved_only|yesno:"Saved,Discover" }} opportunities</h1>
+  <ul class="mt-6 divide-y divide-slate-200 border-t border-slate-200">
+    {% for opportunity in opportunities %}
+      <li id="opportunity-{{ opportunity.pk }}" class="scroll-mt-4 break-words py-6 last:pb-0">
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-sm font-medium text-teal-700">{{ opportunity.organization }}</p>
+            <h2 class="mt-1 text-xl font-semibold tracking-tight">{{ opportunity.title }}</h2>
+          </div>
+          <form method="post" action="{% url 'bookmark' opportunity.pk %}" class="shrink-0">
+            {% csrf_token %}
+            {% if saved_only %}<input type="hidden" name="origin" value="saved">{% endif %}
+            <button type="submit" name="action" value="{% if opportunity.is_saved %}unsave{% else %}save{% endif %}"
+                    class="flex items-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-semibold text-teal-800 hover:bg-teal-100 {% if opportunity.is_saved %}border-teal-200 bg-teal-50{% else %}border-slate-300{% endif %}">
+              <svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"
+                   fill="{% if opportunity.is_saved %}currentColor{% else %}none{% endif %}" aria-hidden="true">
+                <path d="M5 4a1 1 0 011-1h12a1 1 0 011 1v17l-7-5-7 5z" stroke-linejoin="round"/>
+              </svg>
+              {% if opportunity.is_saved %}Unsave{% else %}Save{% endif %}
+              <span class="sr-only">{{ opportunity.title }}</span>
+            </button>
+          </form>
+        </div>
+        {% if opportunity.description %}
+          <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{{ opportunity.description }}</p>
+        {% endif %}
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <p class="text-slate-600">
+            {% if opportunity.deadline %}
+              Deadline <time datetime="{{ opportunity.deadline|date:'Y-m-d' }}">{{ opportunity.deadline|date:"j M Y" }}</time>
+            {% else %}
+              No deadline listed
+            {% endif %}
+          </p>
+          <a href="{{ opportunity.url }}" target="_blank" rel="noopener noreferrer"
+             class="font-semibold text-teal-800 underline-offset-4 hover:underline">
+            View original listing <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </li>
+    {% empty %}
+      <li class="pt-6 text-slate-600">
+        {% if saved_only %}
+          You haven’t saved any opportunities yet.
+          <a class="font-semibold text-teal-800 underline" href="{% url 'discover' %}">Browse opportunities</a>
+        {% else %}
+          No opportunities yet. Check back soon.
+        {% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}
