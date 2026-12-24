@@ -1,20 +1,6 @@
-{% extends "base.html" %}
+{% extends "workspace.html" %}
 {% block title %}{{ saved_only|yesno:"Saved,Discover" }}{% endblock %}
-{% block page_width %}max-w-3xl{% endblock %}
-{% block content %}
-  <div class="flex flex-wrap items-center justify-between gap-3">
-    <p class="min-w-0 break-words text-sm text-slate-600">Welcome, {{ user.get_username }}</p>
-    <form method="post" action="{% url 'logout' %}">
-      {% csrf_token %}
-      <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Log out</button>
-    </form>
-  </div>
-  <nav aria-label="Opportunities" class="mt-5 flex gap-6 border-b border-slate-200 text-sm font-semibold text-slate-600">
-    <a href="{% url 'dashboard' %}" {% if not saved_only %}aria-current="page"{% endif %}
-       class="border-b-2 border-transparent py-3 hover:text-teal-700 aria-[current=page]:border-teal-700 aria-[current=page]:text-teal-800">Discover</a>
-    <a href="{% url 'saved' %}" {% if saved_only %}aria-current="page"{% endif %}
-       class="border-b-2 border-transparent py-3 hover:text-teal-700 aria-[current=page]:border-teal-700 aria-[current=page]:text-teal-800">Saved</a>
-  </nav>
+{% block panel %}
   <h1 class="mt-6 text-3xl font-semibold tracking-tight">{{ saved_only|yesno:"Saved,Discover" }} opportunities</h1>
   <ul class="mt-6 divide-y divide-slate-200 border-t border-slate-200">
     {% for opportunity in opportunities %}
