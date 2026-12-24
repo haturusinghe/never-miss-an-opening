@@ -1,9 +1,39 @@
 {% extends "base.html" %}
-{% block title %}Dashboard{% endblock %}
+{% block title %}Discover{% endblock %}
+{% block page_width %}max-w-3xl{% endblock %}
 {% block content %}
-  <h1 class="text-2xl font-semibold tracking-tight break-words">Welcome, {{ user.get_username }}</h1>
-  <form method="post" action="{% url 'logout' %}" class="mt-6">
-    {% csrf_token %}
-    <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Log out</button>
-  </form>
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <p class="min-w-0 break-words text-sm text-slate-600">Welcome, {{ user.get_username }}</p>
+    <form method="post" action="{% url 'logout' %}">
+      {% csrf_token %}
+      <button class="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-50">Log out</button>
+    </form>
+  </div>
+  <h1 class="mt-6 text-3xl font-semibold tracking-tight">Discover opportunities</h1>
+  <ul class="mt-6 divide-y divide-slate-200 border-t border-slate-200">
+    {% for opportunity in opportunities %}
+      <li class="break-words py-6 last:pb-0">
+        <p class="text-sm font-medium text-teal-700">{{ opportunity.organization }}</p>
+        <h2 class="mt-1 text-xl font-semibold tracking-tight">{{ opportunity.title }}</h2>
+        {% if opportunity.description %}
+          <p class="mt-2 whitespace-pre-line text-sm leading-6 text-slate-600">{{ opportunity.description }}</p>
+        {% endif %}
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+          <p class="text-slate-600">
+            {% if opportunity.deadline %}
+              Deadline <time datetime="{{ opportunity.deadline|date:'Y-m-d' }}">{{ opportunity.deadline|date:"j M Y" }}</time>
+            {% else %}
+              No deadline listed
+            {% endif %}
+          </p>
+          <a href="{{ opportunity.url }}" target="_blank" rel="noopener noreferrer"
+             class="font-semibold text-teal-800 underline-offset-4 hover:underline">
+            View original listing <span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </li>
+    {% empty %}
+      <li class="pt-6 text-slate-600">No opportunities yet. Check back soon.</li>
+    {% endfor %}
+  </ul>
 {% endblock %}
