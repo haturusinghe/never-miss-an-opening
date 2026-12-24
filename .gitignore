@@ -1,7 +1,15 @@
 # Local planning and mentoring notes
 /AGENTS.md
 /requirements/
+/study_notes/
 
 # Local configuration
 .env
 .aws/
+
+
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
