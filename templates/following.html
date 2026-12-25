@@ -1,0 +1,25 @@
+{% extends "workspace.html" %}
+{% block title %}Following{% endblock %}
+{% block panel %}
+  <h1 class="mt-6 text-3xl font-semibold tracking-tight">My Watchlist</h1>
+  <p class="mt-2 text-sm text-slate-600">Follow a source to track all its pages, including new ones added later.</p>
+  <ul class="mt-5 space-y-3">
+    {% for source in watchlist %}
+      {% include "source_card.html" %}
+    {% empty %}
+      <li class="rounded-xl border border-dashed border-slate-300 p-5 text-sm text-slate-600">
+        Your watchlist is empty. Follow a professor, lab or organization below.
+      </li>
+    {% endfor %}
+  </ul>
+  <h2 class="mt-9 text-xl font-semibold tracking-tight">Explore Sources</h2>
+  <ul class="mt-4 space-y-3">
+    {% for source in explore %}
+      {% include "source_card.html" %}
+    {% empty %}
+      <li class="text-sm text-slate-600">
+        {% if watchlist %}You’re following all available sources.{% else %}No sources have been added yet.{% endif %}
+      </li>
+    {% endfor %}
+  </ul>
+{% endblock %}

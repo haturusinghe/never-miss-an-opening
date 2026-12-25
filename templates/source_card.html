@@ -1,0 +1,32 @@
+<li class="rounded-2xl border border-slate-200 p-4 sm:p-5">
+  <div class="flex flex-wrap items-center justify-between gap-3">
+    <div class="min-w-0 break-words">
+      <p class="text-xs font-semibold tracking-wide text-teal-700">{{ source.get_kind_display }}</p>
+      <h3 class="mt-1 text-lg font-semibold">{{ source.name }}</h3>
+    </div>
+    <form method="post" action="{% url 'follow_source' source.pk %}">
+      {% csrf_token %}
+      <button name="action" value="{{ source.is_followed|yesno:'unfollow,follow' }}"
+              class="rounded-lg border px-4 py-2 text-sm font-semibold {% if source.is_followed %}border-slate-300 text-slate-700 hover:bg-slate-50{% else %}border-teal-800 bg-teal-800 text-white hover:bg-teal-900{% endif %}">
+        {{ source.is_followed|yesno:"Unfollow,Follow" }} <span class="sr-only">{{ source.name }}</span>
+      </button>
+    </form>
+  </div>
+  <ul class="mt-4 divide-y divide-slate-100 border-t border-slate-100 text-sm">
+    {% for page in source.watch_pages.all %}
+      <li class="flex flex-wrap items-baseline justify-between gap-2 pt-3 pb-3 last:pb-0">
+        <a href="{{ page.url }}" target="_blank" rel="noopener noreferrer"
+           class="min-w-0 break-all text-teal-800 underline underline-offset-4">{{ page.url }}</a>
+        <span class="text-xs text-slate-600">
+          {% if page.last_successful_check %}
+            Last checked <time datetime="{{ page.last_successful_check|date:'c' }}">{{ page.last_successful_check|date:"j M Y, H:i T" }}</time>
+          {% else %}
+            Not scanned yet
+          {% endif %}
+        </span>
+      </li>
+    {% empty %}
+      <li class="pt-3 text-slate-600">No watch pages registered yet.</li>
+    {% endfor %}
+  </ul>
+</li>
