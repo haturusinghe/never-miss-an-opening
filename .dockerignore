@@ -1,0 +1,11 @@
+.venv/
+.env
+.git/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+db.sqlite3
+study_notes/
+requirements/
+AGENTS.md
