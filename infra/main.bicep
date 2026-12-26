@@ -6,6 +6,8 @@ param vmSize string = 'Standard_B2als_v2'
 
 param adminUsername string = 'azureuser'
 param sshPublicKey string
+param vmRoleId string
+
 
 // A Bicep resource declaration has this general shape:
 
@@ -156,3 +158,43 @@ resource vm 'Microsoft.Compute/virtualMachines@2023-09-01' = {
     }
   }
 }
+
+resource githubIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' = {
+  name: '${projectName}-github'
+  location: location
+}
+
+// {
+//   ownerId: 58115194
+//   repositoryId: 1511762270
+// }
+
+
+resource githubFederation 'Microsoft.ManagedIdentity/userAssignedIdentities/federatedIdentityCredentials@2023-01-31' = {
+  parent: githubIdentity
+  name: 'github-main'
+  properties: {
+    issuer: 'https://token.actions.githubusercontent.com'
+    subject: 'repo:haturusinghe@58115194/never-miss-an-opening@1511762270:ref:refs/heads/main'
+    audiences: [
+      'api://AzureADTokenExchange'
+    ]
+  }
+}
+
+resource githubVmRole 'Microsoft.Authorization/roleAssignments@2022-04-01' = {
+  name: guid(vm.id, githubIdentity.id, vmRoleId)
+  scope: vm
+  properties: {
+    principalId: githubIdentity.properties.principalId
+    principalType: 'ServicePrincipal'
+    roleDefinitionId: subscriptionResourceId(
+      'Microsoft.Authorization/roleDefinitions',
+      vmRoleId
+    )
+  }
+}
+
+output clientId string = githubIdentity.properties.clientId
+output tenantId string = tenant().tenantId
+output subscriptionId string = subscription().subscriptionId

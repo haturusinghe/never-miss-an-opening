@@ -10,7 +10,10 @@ RESOURCE_GROUP="labwatch-rg"
 LOCATION="swedencentral"
 SSH_PUBLIC_KEY=$(cat ~/.ssh/labwatch.pub)
 
-
+VM_ROLE_ID=$(az role definition list \
+  --name "Virtual Machine Contributor" \
+  --query "[0].name" \
+  --output tsv)
 
 case "$ACTION" in
     plan)
@@ -18,7 +21,7 @@ case "$ACTION" in
         az deployment group what-if \
         --resource-group "$RESOURCE_GROUP" \
         --template-file infra/main.bicep \
-        --parameters location="$LOCATION" projectName="labwatch" sshPublicKey="$SSH_PUBLIC_KEY"
+        --parameters location="$LOCATION" projectName="labwatch" sshPublicKey="$SSH_PUBLIC_KEY" vmRoleId="$VM_ROLE_ID"
     ;;
     apply)
         echo "Deploying infrastrcture changes"
@@ -28,7 +31,7 @@ case "$ACTION" in
         az deployment group create \
         --resource-group "$RESOURCE_GROUP" \
         --template-file infra/main.bicep \
-        --parameters location="$LOCATION" projectName="labwatch" sshPublicKey="$SSH_PUBLIC_KEY"
+        --parameters location="$LOCATION" projectName="labwatch" sshPublicKey="$SSH_PUBLIC_KEY" vmRoleId="$VM_ROLE_ID"
     ;;
     *)
         echo "Usage: plan|apply"
