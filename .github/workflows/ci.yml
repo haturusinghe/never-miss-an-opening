@@ -130,3 +130,13 @@ jobs:
           az account show \
             --query "{Subscription:name, State:state}" \
             --output table
+
+      - name: Verify Azure VM access
+        run: |
+          az vm run-command invoke \
+            --resource-group labwatch-rg \
+            --name labwatch-vm \
+            --command-id RunShellScript \
+            --scripts "hostname" "docker --version" "docker compose version" \
+            --query "value[].message" \
+            --output tsv
