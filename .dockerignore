@@ -9,3 +9,9 @@ db.sqlite3
 study_notes/
 requirements/
 AGENTS.md
+db.sqlite3
+infra/main.json
+.aws/
+.github/
+infra/
+.env.*
